@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+<div class="profile">
+    {% if user.avatarUrl %}
+        <img src="{{ user.avatarUrl }}" alt="Avatar de {{ user.username }}" class="avatar-profile">
+    {% else %}
+        <div class="avatar-profile" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 3rem;">
+            👤
+        </div>
+    {% endif %}
+
+    <h1>{{ user.username }}</h1>
+
+    {% if app.user and app.user.id == user.id %}
+        <!-- Mode édition -->
+        <div class="profile-bio">
+            {% if user.bio %}
+                {{ user.bio }}
+            {% else %}
+                <em style="color: #aaa;">Pas de bio pour le moment</em>
+            {% endif %}
+        </div>
+        <a href="#" onclick="toggleBioForm(); return false;" class="profile-bio-edit">Modifier la bio</a>
+
+        <div id="bio-form" class="bio-form" style="display: none;">
+            <form method="POST" action="{{ path('app_profile_edit_bio', {username: user.username}) }}">
+                <textarea name="bio" placeholder="Parlez un peu de vous..." maxlength="500">{{ user.bio ?? '' }}</textarea>
+                <small style="color: #999; display: block; margin-top: 0.5rem;">500 caractères maximum</small>
+                <div class="bio-form-buttons">
+                    <button type="submit" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">Sauvegarder</button>
+                    <button type="button" style="background: #f0f0f0; color: #666;" onclick="toggleBioForm(); return false;">✕ Annuler</button>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <!-- Mode lecture -->
+        <div class="profile-bio">
+            {% if user.bio %}
+                {{ user.bio }}
+            {% else %}
+                <em style="color: #aaa;">Pas de bio pour le moment</em>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="profile-stats">
+        <div class="stat">
+            <strong>{{ user.getFollowersCount() }}</strong>
+            <span>Abonnés</span>
+        </div>
+        <div class="stat">
+            <strong>{{ user.getFollowingCount() }}</strong>
+            <span>Abonnements</span>
+        </div>
+        <div class="stat">
+            <strong>{{ user.getPosts()|length }}</strong>
+            <span>Publications</span>
+        </div>
+    </div>
+
+    {% if app.user and app.user.id != user.id %}
+        <div class="profile-actions">
+            {% if app.user.isFollowing(user) %}
+                <form method="POST" action="{{ path('app_unfollow', {id: user.id}) }}" style="display: inline;">
+                    <button type="submit" class="btn">👥 Ne plus suivre</button>
+                </form>
+            {% else %}
+                <form method="POST" action="{{ path('app_follow', {id: user.id}) }}" style="display: inline;">
+                    <button type="submit" class="btn">👥 Suivre</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<h2>📝 Publications</h2>
+
+{% if user.getPosts()|length > 0 %}
+    {% for post in user.getPosts() %}
+        <div class="post-card">
+            <div class="post-header">
+                <a href="{{ path('app_profile', {username: post.author.username}) }}" class="post-user">
+                    {{ post.author.username }}
+                </a>
+                <span class="post-date">{{ post.createdAt|date('d/m/Y H:i') }}</span>
+            </div>
+
+            <div class="post-content">
+                {{ post.content }}
+            </div>
+
+            <div class="post-footer">
+                <span class="post-likes">❤️ {{ post.likes|length }}</span>
+
+                {% if app.user %}
+                    {% if post.isLikedBy(app.user) %}
+                        <form method="POST" action="{{ path('app_post_unlike', {id: post.id}) }}" style="display: inline;">
+                            <button type="submit" class="btn-action">💔 Unlike</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ path('app_post_like', {id: post.id}) }}" style="display: inline;">
+                            <button type="submit" class="btn-action">❤️ Like</button>
+                        </form>
+                    {% endif %}
+
+                    {% if post.author.id == app.user.id %}
+                        <form method="POST" action="{{ path('app_post_delete', {id: post.id}) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_post_' ~ post.id) }}">
+                            <button type="submit" class="btn-action btn-danger">🗑️ Supprimer</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div style="background: white; padding: 3rem; border-radius: 12px; text-align: center; color: #999;">
+        <p style="font-size: 1.1rem;">📭 Aucun post pour le moment</p>
+    </div>
+{% endif %}
+
+<script>
+function toggleBioForm() {
+    const form = document.getElementById('bio-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+
+{% endblock %}

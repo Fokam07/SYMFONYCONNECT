@@ -1,0 +1,213 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Connexion - SymfoConnect{% endblock %}
+
+{% block body %}
+<div class="auth-container">
+    <div class="auth-form-wrapper">
+        <h1>🔐 Connexion</h1>
+        <p class="auth-subtitle">Connectez-vous à votre compte</p>
+
+        {% if error %}
+            <div class="alert alert-danger">
+                <strong>Erreur de connexion !</strong><br>
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="_username" value="{{ last_username }}" class="form-control" placeholder="john_doe" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="_password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group checkbox">
+                <input type="checkbox" id="remember_me" name="_remember_me" checked>
+                <label for="remember_me">Se souvenir de moi</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">🔓 Se connecter</button>
+        </form>
+
+        <p class="auth-link-text">
+            Pas encore inscrit ? <a href="{{ path('app_register') }}">Créer un compte</a>
+        </p>
+
+        <div class="demo-info">
+            <p><strong>🧪 Comptes de test :</strong></p>
+            <ul>
+                <li><code>john_doe</code> / <code>password123</code></li>
+                <li><code>marie_code</code> / <code>password123</code></li>
+                <li><code>admin</code> / <code>admin123</code></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.auth-form-wrapper {
+    background: white;
+    padding: 3rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-form-wrapper h1 {
+    color: #2c3e50;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #999;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    padding: 0.8rem;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group.checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: -0.5rem;
+}
+
+.form-group.checkbox input {
+    width: auto;
+    margin: 0;
+}
+
+.form-group.checkbox label {
+    margin-bottom: 0;
+    font-weight: 400;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    border-left: 4px solid #e74c3c;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 1.5rem;
+}
+
+.btn-block {
+    width: 100%;
+    padding: 0.9rem;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.auth-link-text {
+    text-align: center;
+    color: #666;
+    margin-top: 1.5rem;
+}
+
+.auth-link-text a {
+    color: #667eea;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-link-text a:hover {
+    text-decoration: underline;
+}
+
+.demo-info {
+    background: #f0f4ff;
+    border-left: 4px solid #667eea;
+    padding: 1.2rem;
+    border-radius: 5px;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+}
+
+.demo-info p {
+    margin: 0 0 0.8rem 0;
+    color: #2c3e50;
+}
+
+.demo-info ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.demo-info li {
+    margin: 0.4rem 0;
+    color: #666;
+}
+
+.demo-info code {
+    background: white;
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-weight: 600;
+    color: #667eea;
+}
+</style>
+
+{% endblock %}

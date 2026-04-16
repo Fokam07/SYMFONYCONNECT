@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+<div style="max-width: 700px; margin: 0 auto;">
+    <h1> Créer une nouvelle publication</h1>
+
+    <form method="POST" style="background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+        {% if form.content.vars.errors|length > 0 %}
+            <div style="background: #f8d7da; border-left: 5px solid #e74c3c; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                {{ form_errors(form.content) }}
+            </div>
+        {% endif %}
+
+        <div style="margin-bottom: 2rem;">
+            <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.8rem; font-size: 1rem;">Votre message</label>
+            {{ form_widget(form.content, {'attr': {'class': 'post-textarea', 'placeholder': 'Partagez votre pensée...'}}) }}
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <a href="{{ path('app_home') }}" class="btn" style="background: #f0f0f0; color: #666; text-decoration: none; padding: 0.8rem 1.5rem; display: inline-block;">
+                ✕ Annuler
+            </a>
+            <button type="submit" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                📤 Publier
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+.post-textarea {
+    width: 100%;
+    min-height: 180px;
+    border: 2px solid #e0e0e0;
+    padding: 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    border-radius: 8px;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+.post-textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    background: #fafbff;
+}
+</style>
+
+{% endblock %}
