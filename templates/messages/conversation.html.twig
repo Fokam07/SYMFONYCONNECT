@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conversation avec {{ otherUser.username }}{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width: 900px; margin: 2rem auto;">
+    <div style="background: white; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 650px;">
+
+        <!-- En-tête de conversation -->
+        <div style="border-bottom: 1px solid #DBDBDB; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, rgba(225, 48, 108, 0.02) 0%, rgba(131, 58, 180, 0.02) 100%);;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="{{ path('app_messages_conversations') }}" style="font-size: 1.5rem; color: #E1306C; text-decoration: none; cursor: pointer; transition: transform 0.2s;">←</a>
+                <div>
+                    <h4 style="margin: 0; color: #262626; font-weight: 700; font-size: 1.1rem;">{{ otherUser.username }}</h4>
+                    <small style="color: #9095A7; font-size: 0.85rem;">💬 Conversation privée</small>
+                </div>
+            </div>
+            <a href="{{ path('app_profile', {'username': otherUser.username}) }}" class="btn-action" style="background: #F0F0F0; color: #262626; padding: 0.6rem 1.2rem; text-decoration: none; border-radius: 20px; transition: all 0.2s; border: 1px solid #E8E8E8;">👤 Profil</a>
+        </div>
+
+        <!-- Zone des messages -->
+        <div style="flex: 1; overflow-y: auto; padding: 2rem; background: #FAFAFA; display: flex; flex-direction: column; gap: 1.2rem;">
+            {% if messages is empty %}
+                <div style="text-align: center; color: #9095A7; margin: auto;">
+                    <p style="font-size: 1.1rem; margin: 0; font-weight: 500;">💬 Pas de message encore</p>
+                    <small style="display: block; margin-top: 0.5rem;">Commencez la conversation !</small>
+                </div>
+            {% else %}
+                {% for message in messages %}
+                    <div class="message {% if message.sender.id == app.user.id %}sent{% else %}received{% endif %}" style="display: flex; justify-content: {% if message.sender.id == app.user.id %}flex-end{% else %}flex-start{% endif %}; animation: slideUp 0.3s ease;">
+                        <div class="bubble" style="max-width: 70%; padding: 0.8rem 1.2rem; border-radius: 18px; background: {% if message.sender.id == app.user.id %}linear-gradient(135deg, #E1306C 0%, #833AB4 100%){% else %}#E8E8E8{% endif %}; color: {% if message.sender.id == app.user.id %}white{% else %}#262626{% endif %}; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: relative;">
+                            <p style="margin: 0; word-break: break-word; font-size: 0.95rem;">{{ message.content }}</p>
+                            <div class="message-time" style="font-size: 0.75rem; margin-top: 0.4rem; color: {% if message.sender.id == app.user.id %}rgba(255,255,255,0.7){% else %}#9095A7{% endif %}; text-align: right;">
+                                {{ message.createdAt|date('H:i') }}
+                                {% if message.sender.id == app.user.id and message.isRead %}
+                                    <span style="margin-left: 0.3rem;">✓✓</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Zone d'envoi de message -->
+        <div style="border-top: 1px solid #DBDBDB; padding: 1.5rem 2rem; background: white;">
+            <form method="post">
+                <div class="chat-input" style="display: flex; gap: 1rem; align-items: flex-end;">
+                    <textarea name="content"
+                              placeholder="Écrivez un message..."
+                              rows="2"
+                              required
+                              style="flex: 1; padding: 0.8rem 1rem; border: 1px solid #DBDBDB; border-radius: 24px; font-family: inherit; resize: none; font-size: 0.95rem; transition: border-color 0.2s; outline: none;"
+                              onfocus="this.style.borderColor='#E1306C';"
+                              onblur="this.style.borderColor='#DBDBDB';"></textarea>
+                    <button type="submit" style="background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(225, 48, 108, 0.3);">
+                        ✉️
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+

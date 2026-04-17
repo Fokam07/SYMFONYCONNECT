@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+<div style="max-width: 600px; margin: 2rem auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="margin: 0; font-size: 2rem; font-weight: 700;">🔔 Notifications</h1>
+        {% if notifications|length > 0 and unread_count > 0 %}
+            <a href="{{ path('app_notifications_mark_all_read') }}" class="btn-action" style="background: #F0F0F0; border: 1px solid #DBDBDB; color: #262626; padding: 0.6rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                ✓ Tout marquer comme lu
+            </a>
+        {% endif %}
+    </div>
+
+    {% if notifications|length == 0 %}
+        <div class="post-card" style="text-align: center; padding: 3rem; background: linear-gradient(135deg, #F7F7F7 0%, #FAFAFA 100%);">
+            <p style="font-size: 1.2rem; color: #262626; margin: 0; font-weight: 600;">🎉 Aucune notification</p>
+            <p style="color: #9095A7; margin-top: 0.8rem; font-size: 0.95rem;">Vous êtes à jour ! Continuez à explorer et à vous connecter.</p>
+            <a href="{{ path('app_home') }}" class="btn" style="margin-top: 1.5rem; background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); display: inline-block; text-decoration: none;">🔍 Découvrir</a>
+        </div>
+    {% else %}
+        <div style="display: grid; gap: 1rem;">
+            {% for notification in notifications %}
+                <div class="notification-item" style="background: white; border: 1px solid #DBDBDB; border-radius: 12px; padding: 1.2rem; transition: all 0.3s ease; display: flex; justify-content: space-between; align-items: center; animation: slideUp 0.4s ease; {% if not notification.isRead %}background: rgba(225, 48, 108, 0.02); border-color: #E1306C;{% endif %}">
+
+                    <!-- Notification Content -->
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <!-- Icon based on type -->
+                            <div style="font-size: 1.5rem; flex-shrink: 0;">
+                                {% if notification.type == 'follow' %}
+                                    👥
+                                {% elseif notification.type == 'like' %}
+                                    ❤️
+                                {% elseif notification.type == 'message' %}
+                                    💬
+                                {% elseif notification.type == 'comment' %}
+                                    💭
+                                {% else %}
+                                    📢
+                                {% endif %}
+                            </div>
+
+                            <!-- Notification Text -->
+                            <div style="flex: 1;">
+                                <p style="margin: 0; color: #262626; font-weight: 600; word-break: break-word;">
+                                    {% if notification.actor %}
+                                        <a href="{{ path('app_profile', {username: notification.actor.username}) }}" style="color: #E1306C; text-decoration: none; font-weight: 700;">{{ notification.actor.username }}</a>
+                                    {% else %}
+                                        <span style="color: #9095A7;">Utilisateur</span>
+                                    {% endif %}
+
+                                    {% if notification.type == 'follow' %}
+                                        <span style="color: #262626;"> vous a suivi</span>
+                                    {% elseif notification.type == 'like' %}
+                                        <span style="color: #262626;"> a aimé votre publication</span>
+                                    {% elseif notification.type == 'message' %}
+                                        <span style="color: #262626;"> vous a envoyé un message</span>
+                                    {% elseif notification.type == 'comment' %}
+                                        <span style="color: #262626;"> a commenté votre publication</span>
+                                    {% else %}
+                                        <span style="color: #262626;"> {{ notification.content }}</span>
+                                    {% endif %}
+                                </p>
+                                <small style="color: #9095A7; display: block; margin-top: 0.4rem; font-size: 0.8rem;">
+                                    {{ notification.createdAt|date('d/m H:i') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 0.5rem; margin-left: 1rem; flex-shrink: 0;">
+                        {% if not notification.isRead %}
+                            <form method="POST" action="{{ path('app_notification_mark_read', {id: notification.id}) }}" style="display: inline;">
+                                <button type="submit" class="btn-action" title="Marquer comme lu" style="padding: 0.5rem 0.8rem; font-size: 0.8rem; background: #E1306C; color: white; border: none;">✓</button>
+                            </form>
+                        {% endif %}
+                        <form method="POST" action="{{ path('app_notification_delete', {id: notification.id}) }}" style="display: inline;" onsubmit="return confirm('Supprimer cette notification?');">
+                            <button type="submit" class="btn-action" title="Supprimer" style="padding: 0.5rem 0.8rem; font-size: 0.8rem;">🗑️</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination ou "Load More" si nécessaire -->
+        {% if pagination_has_more %}
+            <div style="text-align: center; margin-top: 2rem;">
+                <button onclick="loadMoreNotifications()" class="btn" style="background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%);">📥 Charger plus</button>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<style>
+.notification-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+    border-color: #E1306C;
+}
+
+.notification-item a:hover {
+    text-decoration: underline;
+}
+</style>
+
+{% endblock %}

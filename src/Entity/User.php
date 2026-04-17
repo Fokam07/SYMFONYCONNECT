@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -9,7 +10,9 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_EMAIL', fields: ['email'])]
 #[ORM\UniqueConstraint(name: 'UNIQ_USERNAME', fields: ['username'])]
@@ -18,18 +21,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['user:read', 'user:write', 'post:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 100, unique: true)]
+    #[Groups(['user:read', 'user:write', 'post:read'])]
+
     private ?string $username = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $bio = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $avatarUrl = null;
 
     #[ORM\Column]
@@ -48,6 +57,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, Post>
      */
     #[ORM\OneToMany(mappedBy: 'author', targetEntity: Post::class)]
+    #[Groups(['user:posts'])]
     private Collection $posts;
 
     /**
@@ -55,19 +65,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers')]
     #[ORM\JoinTable(name: 'user_following')]
+    #[Groups(['user:following'])]
     private Collection $following;
 
     /**
      * @var Collection<int, User>
      */
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'following')]
+    #[Groups(['user:followers'])]
     private Collection $followers;
 
     /**
      * @var Collection<int, Notification>
      */
     #[ORM\OneToMany(mappedBy: 'recipient', targetEntity: Notification::class)]
+    #[Groups(['user:notifications'])]
     private Collection $notifications;
+
+    /**
+     * @var Collection<int, Message>
+     */
+    #[ORM\OneToMany(mappedBy: 'recipient', targetEntity: Message::class)]
+    private Collection $receivedMessages;
 
     public function __construct()
     {
@@ -75,6 +94,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->following = new ArrayCollection();
         $this->followers = new ArrayCollection();
         $this->notifications = new ArrayCollection();
+        $this->receivedMessages = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -312,6 +332,51 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             }
         }
 
+        return $this;
+    }
+
+    // ======================
+    // MESSAGES UTILITIES
+    // ======================
+
+    /**
+     * Get count of unread messages for this user
+     */
+    public function getUnreadMessageCount(): int
+    {
+        $count = 0;
+        foreach ($this->receivedMessages as $message) {
+            if (!$message->isRead()) {
+                $count++;
+            }
+        }
+        return $count;
+    }
+
+    /**
+     * @return Collection<int, Message>
+     */
+    public function getReceivedMessages(): Collection
+    {
+        return $this->receivedMessages;
+    }
+
+    public function addReceivedMessage(Message $message): static
+    {
+        if (!$this->receivedMessages->contains($message)) {
+            $this->receivedMessages->add($message);
+            $message->setRecipient($this);
+        }
+        return $this;
+    }
+
+    public function removeReceivedMessage(Message $message): static
+    {
+        if ($this->receivedMessages->removeElement($message)) {
+            if ($message->getRecipient() === $this) {
+                $message->setRecipient(null);
+            }
+        }
         return $this;
     }
 }

@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes messages{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width: 1200px; margin: 2rem auto;">
+    <h1 style="margin-bottom: 2rem;">💬 Vos Messages</h1>
+
+    <div class="messages-container">
+        <!-- Liste des conversations -->
+        <div class="conversations-list" style="overflow-y: auto;">
+            {% if conversations is empty %}
+                <div style="padding: 3rem 1.5rem; text-align: center; color: #9095A7;">
+                    <p style="font-size: 1.1rem; margin: 0; font-weight: 600;">📭 Aucune conversation</p>
+                    <small style="display: block; margin-top: 0.8rem; color: #B0B3B9;">Commencez une nouvelle conversation</small>
+                    <a href="{{ path('app_home') }}" class="btn" style="margin-top: 1.5rem; background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); font-size: 0.9rem; padding: 0.6rem 1.2rem;">🔍 Découvrir</a>
+                </div>
+            {% else %}
+                {% for conversation in conversations %}
+                    <a href="{{ path('app_messages_conversation', {'id': conversation.user.id}) }}" class="conversation-item" style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.5rem; border-bottom: 1px solid #DBDBDB; text-decoration: none; color: #262626; cursor: pointer; transition: all 0.2s ease; border-left: 4px solid transparent;">
+                        <div style="flex: 1; min-width: 0;">
+                            <div class="conversation-user" style="font-weight: 600; color: #262626; margin-bottom: 0.4rem;">{{ conversation.user.username }}</div>
+                            <div class="conversation-preview" style="font-size: 0.9rem; color: #9095A7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {% if conversation.lastMessage %}
+                                    {% if conversation.lastMessage.sender.id == app.user.id %}
+                                        <strong style="color: #262626;">Vous:</strong>
+                                    {% endif %}
+                                    {{ conversation.lastMessage.content }}
+                                {% endif %}
+                            </div>
+                            <small style="color: #B0B3B9; display: block; margin-top: 0.3rem; font-size: 0.8rem;">
+                                {% if conversation.lastMessage %}
+                                    {{ conversation.lastMessage.createdAt|date('d/m H:i') }}
+                                {% endif %}
+                            </small>
+                        </div>
+                        {% if conversation.unreadCount > 0 %}
+                            <span class="conversation-unread" style="background: #E1306C; color: white; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-left: 1rem; flex-shrink: 0; font-size: 0.8rem;">{{ conversation.unreadCount }}</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Zone de chat/bienvenue -->
+        <div class="chat-area" style="display: flex; align-items: center; justify-content: center; background: #FAFAFA;">
+            <div style="text-align: center; color: #9095A7;">
+                <p style="font-size: 1.1rem; margin: 0;">👈 Sélectionnez une conversation pour commencer</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .conversation-item:hover {
+        background-color: #F7F7F7;
+        border-left-color: #E1306C;
+    }
+</style>
+{% endblock %}
+

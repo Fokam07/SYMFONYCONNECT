@@ -3,15 +3,20 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\PostRepository;
 use App\Service\PostService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 class FeedController extends AbstractController
 {
     public function __construct(
-        private PostService $postService
+        private PostRepository $postRepository,
+        private PostService $postService,
+        private CacheInterface $cache,
     ) {
     }
 
@@ -22,32 +27,25 @@ class FeedController extends AbstractController
 
         /** @var User $user */
         $user = $this->getUser();
-        $following = $user->getFollowing();
+        $cacheKey = 'feed_posts_' . $user->getId();
 
-        if ($following->isEmpty()) {
-            return $this->render('feed/index.html.twig', [
-                'posts' => [],
-                'hasFollowing' => false
-            ]);
-        }
+        // Get posts from cache or fetch if expired (5 minute TTL)
+        $posts = $this->cache->get($cacheKey, function (ItemInterface $item) use ($user) {
+            $item->expiresAfter(300); // 5 minutes
 
-        // Get posts from followed users
-        $posts = [];
-        foreach ($following as $followedUser) {
-            $userPosts = $followedUser->getPosts();
-            foreach ($userPosts as $post) {
-                $posts[] = $post;
+            $following = $user->getFollowing();
+
+            if ($following->isEmpty()) {
+                return [];
             }
-        }
 
-        // Sort by date descending
-        usort($posts, function($a, $b) {
-            return $b->getCreatedAt() <=> $a->getCreatedAt();
+            // Get posts from followed users with eager loading
+            return $this->postRepository->findPostsFromFollowedUsers($following->toArray());
         });
 
         return $this->render('feed/index.html.twig', [
             'posts' => $posts,
-            'hasFollowing' => true
+            'hasFollowing' => !empty($posts)
         ]);
     }
 }

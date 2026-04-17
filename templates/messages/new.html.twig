@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau message à {{ recipient.username }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Envoyer un message à {{ recipient.username }}</h1>
+
+            <form method="post">
+                <div class="mb-3">
+                    <label for="content" class="form-label">Message</label>
+                    <textarea class="form-control" id="content" name="content" rows="6" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Envoyer</button>
+                <a href="{{ path('app_profile', {'username': recipient.username}) }}" class="btn btn-outline-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

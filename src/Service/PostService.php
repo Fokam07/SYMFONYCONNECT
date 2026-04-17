@@ -5,11 +5,14 @@ namespace App\Service;
 use App\Entity\Post;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 class PostService
 {
     public function __construct(
-        private EntityManagerInterface $entityManager
+        private EntityManagerInterface $entityManager,
+        private CacheInterface $cache,
     ) {
     }
 
@@ -21,6 +24,22 @@ class PostService
         $post->setAuthor($author);
         $this->entityManager->persist($post);
         $this->entityManager->flush();
+
+        // Invalidate feed cache for all followers
+        $this->invalidateFeedCache($author);
+    }
+
+    /**
+     * Invalidate feed cache for users following the author
+     */
+    private function invalidateFeedCache(User $author): void
+    {
+        // Get all users who are following this author
+        $followers = $author->getFollowers();
+        foreach ($followers as $follower) {
+            $cacheKey = 'feed_posts_' . $follower->getId();
+            $this->cache->delete($cacheKey);
+        }
     }
 
     /**

@@ -2,51 +2,55 @@
 
 {% block body %}
 
-<div style="max-width: 700px; margin: 0 auto;">
-    <h1> Créer une nouvelle publication</h1>
+<div style="max-width: 700px; margin: 2rem auto;">
+    <h1 style="text-align: center; margin-bottom: 2rem; font-size: 2rem; font-weight: 700;">✏️ Créer une nouvelle publication</h1>
 
-    <form method="POST" style="background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+    <form method="POST" class="post-card" style="padding: 2.5rem; border-radius: 12px; animation: slideUp 0.4s ease;">
         {% if form.content.vars.errors|length > 0 %}
-            <div style="background: #f8d7da; border-left: 5px solid #e74c3c; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <div class="alert alert-danger" style="margin-bottom: 1.5rem; animation: shake 0.3s ease;">
                 {{ form_errors(form.content) }}
             </div>
         {% endif %}
 
         <div style="margin-bottom: 2rem;">
-            <label style="display: block; font-weight: 600; color: #2c3e50; margin-bottom: 0.8rem; font-size: 1rem;">Votre message</label>
-            {{ form_widget(form.content, {'attr': {'class': 'post-textarea', 'placeholder': 'Partagez votre pensée...'}}) }}
+            <label style="display: block; font-weight: 700; color: #262626; margin-bottom: 0.8rem; font-size: 1rem; transition: color 0.2s;">💭 À quoi pensez-vous ?</label>
+            {{ form_widget(form.content, {'attr': {'class': 'post-textarea', 'placeholder': 'Partagez vos pensées...', 'style': 'width: 100%; padding: 1.2rem; border: 2px solid #DBDBDB; border-radius: 12px; font-size: 1rem; min-height: 160px; font-family: inherit; transition: all 0.3s ease; background: #FAFAFA;'}}) }}
+            <small style="color: #9095A7; display: block; margin-top: 0.5rem; font-size: 0.85rem;">✍️ Soyez créatif et partagez vos pensées avec vos amis</small>
         </div>
 
         <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-            <a href="{{ path('app_home') }}" class="btn" style="background: #f0f0f0; color: #666; text-decoration: none; padding: 0.8rem 1.5rem; display: inline-block;">
+            <a href="{{ path('app_home') }}" class="btn-action" style="background: #F0F0F0; border: 1px solid #DBDBDB; color: #262626; padding: 0.7rem 1.5rem; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600; transition: all 0.2s ease;">
                 ✕ Annuler
             </a>
-            <button type="submit" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <button type="submit" class="btn" style="background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); box-shadow: 0 4px 12px rgba(225, 48, 108, 0.25); padding: 0.8rem 2rem; font-weight: 700;">
                 📤 Publier
             </button>
         </div>
     </form>
 </div>
+{% endblock %}
 
 <style>
 .post-textarea {
     width: 100%;
-    min-height: 180px;
-    border: 2px solid #e0e0e0;
+    min-height: 160px;
+    border: 2px solid #DBDBDB;
     padding: 1rem;
     font-family: inherit;
     font-size: 1rem;
-    border-radius: 8px;
+    border-radius: 12px;
     resize: vertical;
     box-sizing: border-box;
     transition: all 0.3s ease;
+    background: #FAFAFA;
 }
 
 .post-textarea:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-    background: #fafbff;
+    border-color: #E1306C;
+    box-shadow: 0 0 0 4px rgba(225, 48, 108, 0.1);
+    background: rgba(225, 48, 108, 0.01);
+}
 }
 </style>
 

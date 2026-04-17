@@ -9,30 +9,44 @@
 
 <body>
 
-<nav class="navbar">
-    <div class="logo">🌐 SymfoConnect</div>
+<nav class="navbar" style="box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-bottom: 1px solid #DBDBDB;">
+    <div class="logo" style="font-weight: 700; font-size: 1.3rem; background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">🌐 SymfoConnect</div>
 
     <div class="links">
-        <a href="{{ path('app_home') }}">🏠 Accueil</a>
+        <a href="{{ path('app_home') }}" style="transition: all 0.2s;" title="Accueil">🏠 Accueil</a>
 
         {% if app.user %}
-            <a href="{{ path('app_feed') }}"> Fil d'actualité</a>
-            <a href="{{ path('app_post_new') }}">Publier</a>
-            <a href="{{ path('app_profile', {username: app.user.username}) }}">👤 {{ app.user.username }}</a>
-            <a href="{{ path('app_logout') }}">Déconnexion</a>
+            <a href="{{ path('app_feed') }}" style="transition: all 0.2s;" title="Fil d'actualité">📰 Fil</a>
+            <a href="{{ path('app_post_new') }}" style="background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); color: white; padding: 0.6rem 1.2rem; border-radius: 20px; text-decoration: none; transition: all 0.2s; display: inline-block;" title="Créer un post">✏️ Publier</a>
+            <a href="{{ path('app_notifications') }}" class="message-icon" style="position: relative; transition: all 0.2s;" title="Notifications">
+                🔔 Notifs
+                {% set notifications_count = app.user.notifications|length %}
+                {% if notifications_count > 0 %}
+                    <span class="message-badge" style="animation: pulse 2s infinite;">{{ notifications_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ path('app_messages_conversations') }}" class="message-icon" style="position: relative; transition: all 0.2s;" title="Messagerie">
+                💬 Messages
+                {% set unread_count = app.user.unreadMessageCount %}
+                {% if unread_count > 0 %}
+                    <span class="message-badge" style="animation: pulse 2s infinite;">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ path('app_profile', {username: app.user.username}) }}" style="transition: all 0.2s; padding: 0.6rem 1rem; border-radius: 8px;" title="Mon profil">👤 {{ app.user.username }}</a>
+            <a href="{{ path('app_logout') }}" style="color: #E1306C; transition: all 0.2s;" title="Déconnexion">🚪 Déco.</a>
         {% else %}
-            <a href="{{ path('app_login') }}">Connexion</a>
-            <a href="{{ path('app_register') }}">Inscription</a>
+            <a href="{{ path('app_login') }}" style="transition: all 0.2s;">Connexion</a>
+            <a href="{{ path('app_register') }}" style="background: linear-gradient(135deg, #E1306C 0%, #833AB4 100%); color: white; padding: 0.6rem 1.2rem; border-radius: 20px; text-decoration: none; transition: all 0.2s; display: inline-block;">Inscription</a>
         {% endif %}
     </div>
 </nav>
 
 {% for message in app.flashes('success') %}
-    <div class="flash-success">✅ {{ message }}</div>
+    <div class="flash-success" style="animation: slideDown 0.3s ease;">✅ {{ message }}</div>
 {% endfor %}
 
 {% for message in app.flashes('error') %}
-    <div class="flash-error">❌ {{ message }}</div>
+    <div class="flash-error" style="animation: slideDown 0.3s ease;">❌ {{ message }}</div>
 {% endfor %}
 
 <div class="container">

@@ -2,50 +2,53 @@
 
 {% block body %}
 
-<h1>🌐 Découvrez le réseau social</h1>
+<h1 style="text-align: center; margin-bottom: 2rem;">🌐 Découvrez SymfoConnect</h1>
 
 {% if not posts %}
-    <div style="background: white; padding: 3rem; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
-        <p style="font-size: 1.1rem; color: #666;"> Aucun post disponible pour le moment</p>
+    <div class="post-card" style="text-align: center; padding: 3rem; background: linear-gradient(135deg, #F7F7F7 0%, #FAFAFA 100%);">
+        <p style="font-size: 1.2rem; color: #262626; margin: 0; font-weight: 600;">📭 Aucun post pour le moment</p>
+        <p style="color: #9095A7; margin-top: 0.5rem;">Soyez le premier à publieier!</p>
     </div>
 {% else %}
-    {% for post in posts %}
-        <div class="post-card">
-            <div class="post-header">
-                <a href="{{ path('app_profile', {username: post.author.username}) }}" class="post-user">
-                    {{ post.author.username }}
-                </a>
-                <span class="post-date">{{ post.createdAt|date('d/m/Y H:i') }}</span>
-            </div>
+    <div style="display: grid; gap: 1.5rem;">
+        {% for post in posts %}
+            <div class="post-card">
+                <div class="post-header">
+                    <a href="{{ path('app_profile', {username: post.author.username}) }}" class="post-user">
+                        👤 {{ post.author.username }}
+                    </a>
+                    <span class="post-date">{{ post.createdAt|date('d/m/Y H:i') }}</span>
+                </div>
 
-            <div class="post-content">
-                {{ post.content }}
-            </div>
+                <div class="post-content">
+                    {{ post.content }}
+                </div>
 
-            <div class="post-footer">
-                <span class="post-likes">❤️ {{ post.likes|length }}</span>
+                <div class="post-footer">
+                    <span class="post-likes">❤️ {{ post.likes|length }} Likes</span>
 
-                {% if app.user %}
-                    {% if post.isLikedBy(app.user) %}
-                        <form method="POST" action="{{ path('app_post_unlike', {id: post.id}) }}" style="display: inline;">
-                            <button type="submit" class="btn-action">💔 Unlike</button>
-                        </form>
-                    {% else %}
-                        <form method="POST" action="{{ path('app_post_like', {id: post.id}) }}" style="display: inline;">
-                            <button type="submit" class="btn-action">❤️ Like</button>
-                        </form>
+                    {% if app.user %}
+                        {% if post.isLikedBy(app.user) %}
+                            <form method="POST" action="{{ path('app_post_unlike', {id: post.id}) }}" style="display: inline;">
+                                <button type="submit" class="btn-action">💔 Ne plus aimer</button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{{ path('app_post_like', {id: post.id}) }}" style="display: inline;">
+                                <button type="submit" class="btn-action">❤️ Aimer</button>
+                            </form>
+                        {% endif %}
+
+                        {% if post.author.id == app.user.id %}
+                            <form method="POST" action="{{ path('app_post_delete', {id: post.id}) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_post_' ~ post.id) }}">
+                                <button type="submit" class="btn-action btn-danger">🗑️ Supprimemer</button>
+                            </form>
+                        {% endif %}
                     {% endif %}
-
-                    {% if post.author.id == app.user.id %}
-                        <form method="POST" action="{{ path('app_post_delete', {id: post.id}) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr?');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('delete_post_' ~ post.id) }}">
-                            <button type="submit" class="btn-action btn-danger">Supprimer</button>
-                        </form>
-                    {% endif %}
-                {% endif %}
+                </div>
             </div>
-        </div>
-    {% endfor %}
+        {% endfor %}
+    </div>
 {% endif %}
 
 {% endblock %}

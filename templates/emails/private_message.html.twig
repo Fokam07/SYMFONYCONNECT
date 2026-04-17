@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notification de message privé{% endblock %}
+
+{% block body %}
+<h2>Nouveau message privé</h2>
+<p>{{ sender.username }} vous a envoyé un message privé :</p>
+<blockquote>{{ message.content }}</blockquote>
+<p><a href="{{ url('app_messages_conversation', {id: sender.id}) }}">Consulter la conversation</a></p>
+{% endblock %}
